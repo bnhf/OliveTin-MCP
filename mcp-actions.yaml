@@ -1,0 +1,25 @@
+# mcp-actions.yaml
+# 2026.12.30
+#
+# An AI agent can use any OliveTin Action that has an id in OliveTin's config.yaml, except
+# the debug log viewer, which is blocked. New Actions with an id are available right away, as "run".
+#
+# Add a line under actions: to treat one differently:
+#
+#   blocked   the AI can't see it or use it
+#   form      the AI can only give you a link to the filled-in form, and you press Start
+#   lookup    the AI can run it, and it changes nothing
+#   run       the AI can run it, and your AI app should ask you first
+#
+# An Action that needs a password or other secret always opens as a form, unless you block it.
+# The block on the debug log viewer (debuglogs) can't be changed here.
+#
+# Everything an Action prints is sent to the AI. Block an Action if it could print a secret.
+#
+# Example:
+#
+# actions:
+#   channels-dvr: blocked
+#   updateprerelease: form
+
+actions: {}
