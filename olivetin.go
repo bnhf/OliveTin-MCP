@@ -16,7 +16,7 @@ import (
 const maxAnswer = 32 << 20
 
 var (
-	errUnreachable = errors.New("OliveTin can't be reached. Check that it's running")
+	errUnreachable = errors.New("OliveTin can't be reached. Check that it's running, and that its address is right, including the port")
 	errNotFound    = errors.New("not found")
 	errTooLarge    = errors.New("the answer is too large")
 )

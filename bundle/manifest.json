@@ -1,0 +1,65 @@
+{
+  "manifest_version": "0.3",
+  "name": "olivetin-for-channels",
+  "display_name": "OliveTin-for-Channels",
+  "version": "2026.12.30",
+  "description": "Run and check your OliveTin-for-Channels Actions from Claude.",
+  "author": {
+    "name": "bnhf",
+    "url": "https://github.com/bnhf"
+  },
+  "homepage": "https://github.com/bnhf/OliveTin-MCP",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/olivetin-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/olivetin-mcp.exe",
+      "args": [
+        "--stdio"
+      ],
+      "env": {
+        "OLIVETIN_URL": "${user_config.olivetin_url}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_actions",
+      "description": "Lists the available Actions"
+    },
+    {
+      "name": "describe_action",
+      "description": "Shows an Action's fields"
+    },
+    {
+      "name": "look_up",
+      "description": "Runs an Action that changes nothing"
+    },
+    {
+      "name": "run_action",
+      "description": "Runs an Action that may change something"
+    },
+    {
+      "name": "get_result",
+      "description": "Gets the result of a slow Action"
+    },
+    {
+      "name": "open_form",
+      "description": "Gives you a link to an Action's form, with values filled in"
+    }
+  ],
+  "user_config": {
+    "olivetin_url": {
+      "type": "string",
+      "title": "OliveTin address",
+      "description": "The address you use to open OliveTin in your browser, such as http://192.168.1.10:1337",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  }
+}

@@ -201,6 +201,53 @@ func TestSettings(t *testing.T) {
 	}
 }
 
+func TestCleanAddress(t *testing.T) {
+	for in, want := range map[string]string{
+		"http://192.168.1.10:1337": "http://192.168.1.10:1337", "192.168.1.10:1337": "http://192.168.1.10:1337",
+		"  192.168.1.10:1337/ \n": "http://192.168.1.10:1337", "https://tv.example/x?y=1#z": "https://tv.example", "tv": "http://tv",
+		"HTTP://tv:1337/?open=x": "http://tv:1337", "http://[::1]:1337/": "http://[::1]:1337",
+		"": "", "  ": "", "ftp://tv": "", "http://": "", "http://:1337": "", "my server": "", "tv:port": "", "${user_config.olivetin_url}": "",
+	} {
+		if got, err := cleanAddress(in); got != want || (err == nil) != (want != "") {
+			t.Errorf("%q became %q, %v", in, got, err)
+		}
+	}
+}
+
+func TestBadAddress(t *testing.T) {
+	c := connect(t, newFake(t), "")
+	_, c.app.cat.fault = cleanAddress("")
+	for tool, args := range allTools("plain") {
+		c.refused(tool, args, "extension's settings")
+	}
+}
+
+func TestBundleManifest(t *testing.T) {
+	data, _ := os.ReadFile("bundle/manifest.json")
+	var manifest struct {
+		Version string
+		Tools   []struct{ Name string }
+	}
+	if err := json.Unmarshal(data, &manifest); err != nil || manifest.Version != version {
+		t.Errorf("the manifest's version is %q, want %q (%v)", manifest.Version, version, err)
+	}
+	c := connect(t, newFake(t), "")
+	tools, _ := c.s.ListTools(context.Background(), nil)
+	names := map[string]bool{}
+	for _, tool := range tools.Tools {
+		names[tool.Name] = true
+	}
+	for _, tool := range manifest.Tools {
+		if !names[tool.Name] {
+			t.Errorf("the manifest has an unknown tool, %q", tool.Name)
+		}
+		delete(names, tool.Name)
+	}
+	if len(names) > 0 {
+		t.Errorf("the manifest is missing %v", names)
+	}
+}
+
 func TestAccess(t *testing.T) {
 	f := newFake(t)
 	h := httptest.NewServer(newHandler(settings{token: testToken}, newCatalog("none", newOliveTin(f.URL))))
@@ -550,6 +597,12 @@ func TestOutput(t *testing.T) {
 		if got := cleanOutput(in, testToken); got != want {
 			t.Errorf("%.80q became %.80q, want %.80q", in, got, want)
 		}
+	}
+}
+
+func TestNoToken(t *testing.T) {
+	if got := cleanOutput("plain text", ""); got != "plain text" {
+		t.Errorf("got %q", got)
 	}
 }
 

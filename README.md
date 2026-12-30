@@ -1,12 +1,13 @@
 # olivetin-mcp
 
-A small MCP server for [OliveTin-for-Channels](https://github.com/bnhf/OliveTin). It lets an AI app, such as Claude Code, use the Actions in OliveTin.
+A small MCP server for [OliveTin-for-Channels](https://github.com/bnhf/OliveTin). It lets an AI app, such as Claude Desktop or Claude Code, use the Actions in OliveTin.
 
 If an Action needs a password or other secret, or deletes something you can't get back, the AI can't run it. It gives you a link to OliveTin's own form instead, with the other values filled in. You check the form and press Start.
 
-```
-AI app  --token-->  olivetin-mcp (port 1341)  -->  OliveTin (port 1337)
-```
+There are two ways to use it:
+
+- **[Claude Desktop](#claude-desktop):** a file you install with one click. It runs on your own computer.
+- **[Container](#container):** for AI apps that connect over your local network.
 
 It needs OliveTin-for-Channels 2026.12.30 or later.
 
@@ -15,9 +16,25 @@ It needs OliveTin-for-Channels 2026.12.30 or later.
 - **Action output is sent to the AI.** The healthcheck report, for example, includes server addresses, the client list and the hosts file. Anything that looks like a password or token is replaced with `[hidden]`, but that can't catch everything. Block an Action if it could print a secret.
 - **Don't choose "always allow" for `run_action` in your AI app.** It can restart, change or delete things, so your app should ask you each time.
 - **Giving an Action an `id` makes it available to the AI.** This includes Actions you add to OliveTin's `config.yaml` yourself. Without an `id`, an Action is never available.
-- **Keep port 1341 on your local network.** The connection isn't encrypted, and OliveTin itself has no password.
+- **Keep OliveTin and the container's port 1341 on your local network.** The connections aren't encrypted, and OliveTin itself has no password.
 
-## Setup
+## Claude Desktop
+
+This is for Windows. A Mac version isn't available yet.
+
+1. Download `olivetin.mcpb` from the static file server in your OliveTin-for-Channels stack, or from the [latest release](https://github.com/bnhf/OliveTin-MCP/releases/latest).
+2. Drag it onto the Settings page in Claude Desktop, and click **Install**.
+3. Enter the address you use to open OliveTin in your browser, including the port, such as `http://192.168.1.10:1337`.
+
+It needs no token and opens no port. The built-in kinds below always apply, because it doesn't use `mcp-actions.yaml`.
+
+Other AI apps on the same computer can start the program themselves, with the argument `--stdio` and the environment variable `OLIVETIN_URL`.
+
+## Container
+
+```
+AI app  --token-->  olivetin-mcp (port 1341)  -->  OliveTin (port 1337)
+```
 
 1. Make a token of at least 32 random characters, for example with `openssl rand -hex 32`.
 2. Add this stack, with the token and your own addresses in its environment variables:
@@ -69,7 +86,7 @@ It needs OliveTin-for-Channels 2026.12.30 or later.
 
 The debug log viewer is always blocked. New Actions with an `id` are `run`.
 
-To change the kind of an Action, edit `mcp-actions.yaml` in the folder mounted at `/config`. The server creates this file at the first start, with instructions in it:
+In the container, you can change the kind of an Action. Edit `mcp-actions.yaml` in the folder mounted at `/config`. The server creates this file at the first start, with instructions in it:
 
 ```yaml
 actions:
@@ -90,7 +107,7 @@ Changes apply within 60 seconds. If the file has a mistake, the AI can't use any
 | `get_result` | Gets the result of an Action that takes longer than 45 seconds |
 | `open_form` | Returns a link to a filled-in form, and runs nothing |
 
-Only one Action runs at a time.
+Only one Action runs at a time. The container and each Claude Desktop keep track of this separately.
 
 ## Building
 
@@ -98,3 +115,11 @@ Only one Action runs at a time.
 docker build -t olivetin-mcp:local .
 docker run --rm -v "$PWD:/src" -w /src golang:1.27-alpine go test .
 ```
+
+To build `olivetin.mcpb`:
+
+```
+docker build --target bundle -o . .
+```
+
+To release a new version, change `version` in both `main.go` and `bundle/manifest.json`, and push to `main`. GitHub then tests it, builds the bundle and publishes the release. The next OliveTin-for-Channels image picks it up.

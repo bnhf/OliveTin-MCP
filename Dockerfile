@@ -7,6 +7,15 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /olivetin-mcp .
 
+# Only for the Claude Desktop bundle: docker build --target bundle -o . .
+FROM build AS zip
+RUN apk add --no-cache zip
+RUN mkdir -p bundle/server \
+    && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o bundle/server/olivetin-mcp.exe . \
+    && cd bundle && zip -MM -rX /olivetin.mcpb manifest.json icon.png server
+FROM scratch AS bundle
+COPY --from=zip /olivetin.mcpb /
+
 # The starter mcp-actions.yaml is part of the program
 FROM scratch
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/

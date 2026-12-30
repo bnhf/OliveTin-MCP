@@ -182,7 +182,8 @@ func createStarterFile(path string) error {
 
 // catalog holds the Actions the AI can use, with their kinds. It reloads everything after 60 seconds.
 type catalog struct {
-	path   string
+	path   string // Blank if there is no settings file
+	fault  error  // Set if nothing can work until the user corrects a setting
 	ot     *olivetin
 	maxAge time.Duration
 
@@ -202,6 +203,9 @@ func newCatalog(path string, ot *olivetin) *catalog {
 func (c *catalog) get() ([]*action, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.fault != nil {
+		return nil, c.fault
+	}
 	if !c.loaded.IsZero() && time.Since(c.loaded) < c.maxAge {
 		return c.actions, nil
 	}
@@ -242,6 +246,9 @@ func (c *catalog) expire() {
 
 // readUserKinds reads the user's own settings. Anything unclear in the file is an error.
 func (c *catalog) readUserKinds() (map[string]string, error) {
+	if c.path == "" {
+		return nil, nil
+	}
 	data, err := os.ReadFile(c.path)
 	if errors.Is(err, fs.ErrNotExist) && !c.seenFile {
 		return nil, nil

@@ -176,7 +176,10 @@ func hideSecrets(s string) string {
 func cleanOutput(s, token string) string {
 	s = escapes.ReplaceAllString(s, "")
 	s = overwritten.ReplaceAllString(lineEnds.ReplaceAllString(s, "\n"), "")
-	s = hideSecrets(strings.ReplaceAll(s, token, "[hidden]"))
+	if token != "" {
+		s = strings.ReplaceAll(s, token, "[hidden]")
+	}
+	s = hideSecrets(s)
 	if len(s) > maxOutput {
 		s = strings.ToValidUTF8(s[:maxOutput], "") + "\n\n[The output was cut here, at 100 KB.]"
 	}

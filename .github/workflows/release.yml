@@ -1,0 +1,29 @@
+# Publishes olivetin.mcpb as a release when bundle/manifest.json has a new version.
+# The OliveTin-for-Channels image downloads it from the latest release.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: docker run --rm -v "$PWD:/src" -w /src golang:1.27-alpine sh -c 'go vet . && go test .'
+      - name: Build the bundle
+        run: docker build --target bundle -o . .
+      - name: Publish it, if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(jq -r .version bundle/manifest.json)"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already published. To publish a new one, change the version first."
+          else
+            gh release create "$version" olivetin.mcpb --target "$GITHUB_SHA" --title "$version" --generate-notes
+          fi

@@ -21,6 +21,7 @@ import (
 )
 
 const (
+	// Also in bundle/manifest.json, so without leading zeros: 2027.1.5
 	version    = "2026.12.30"
 	configFile = "/config/mcp-actions.yaml"
 )
@@ -33,6 +34,11 @@ type settings struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--stdio" {
+		runStdio(os.Getenv("OLIVETIN_URL"))
+		return
+	}
+
 	set, err := readSettings(os.Getenv)
 	if err != nil {
 		log.Fatal(err)
@@ -61,6 +67,32 @@ func main() {
 	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+}
+
+// runStdio serves the app that started this program, such as Claude Desktop, until it closes the connection.
+// It opens no port and uses no files. Only MCP messages go to stdout, and logs go to stderr.
+func runStdio(address string) {
+	baseURL, err := cleanAddress(address)
+	cat := newCatalog("", newOliveTin(baseURL))
+	cat.fault = err // The app wouldn't show why the program stopped, so let the tools say it
+	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	log.Printf("olivetin-mcp %s started by an app", version)
+	err = newMCPServer(settings{baseURL: baseURL, linkURL: baseURL}, cat).Run(stop, &mcp.StdioTransport{})
+	log.Printf("The app closed the connection: %v", err)
+}
+
+// cleanAddress accepts what a user might type, such as 192.168.1.10:1337, and keeps only the host and port.
+func cleanAddress(address string) (string, error) {
+	address = strings.TrimSpace(address)
+	if !strings.Contains(address, "://") {
+		address = "http://" + address
+	}
+	u, err := url.Parse(address)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+		return "", errors.New("the OliveTin address is missing or not valid. Tell the user to correct it in this extension's settings. It's the address they use to open OliveTin in their browser, such as http://192.168.1.10:1337")
+	}
+	return u.Scheme + "://" + u.Host, nil
 }
 
 func readSettings(getenv func(string) string) (settings, error) {
