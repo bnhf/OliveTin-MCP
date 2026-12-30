@@ -22,7 +22,7 @@ It needs OliveTin-for-Channels 2026.12.30 or later.
 
 This is for Windows. A Mac version isn't available yet.
 
-1. Download `olivetin.mcpb` from the static file server in your OliveTin-for-Channels stack, or from the [latest release](https://github.com/bnhf/OliveTin-MCP/releases/latest).
+1. Download `olivetin.mcpb` from the static file server in your OliveTin-for-Channels stack, or [from this repository](https://github.com/bnhf/OliveTin-MCP/raw/main/olivetin.mcpb).
 2. Drag it onto the Settings page in Claude Desktop, and click **Install**.
 3. Enter the address you use to open OliveTin in your browser, including the port, such as `http://192.168.1.10:1337`.
 
@@ -122,4 +122,4 @@ To build `olivetin.mcpb`:
 docker build --target bundle -o . .
 ```
 
-To release a new version, change `version` in both `main.go` and `bundle/manifest.json`, and push to `main`. GitHub then tests it, builds the bundle and publishes the release. The next OliveTin-for-Channels image picks it up.
+The built `olivetin.mcpb` is kept in this repository, and the OliveTin-for-Channels image downloads it from the `main` branch. After changing the program, set the new `version` in both `main.go` and `bundle/manifest.json`, run the tests, and build and commit the bundle too.
