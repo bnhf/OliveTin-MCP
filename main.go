@@ -22,7 +22,7 @@ import (
 
 const (
 	// Also in bundle/manifest.json, so without leading zeros: 2027.1.5
-	version    = "2026.12.30"
+	version    = "2026.12.31"
 	configFile = "/config/mcp-actions.yaml"
 )
 

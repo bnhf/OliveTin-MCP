@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "olivetin-for-channels",
   "display_name": "OliveTin-for-Channels",
-  "version": "2026.12.30",
+  "version": "2026.12.31",
   "description": "Run and check your OliveTin-for-Channels Actions from Claude.",
   "author": {
     "name": "bnhf",
