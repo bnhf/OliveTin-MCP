@@ -21,8 +21,8 @@ import (
 )
 
 const (
-	// Also in bundle/manifest.json, so without leading zeros: 2027.1.5
-	version    = "2026.12.31"
+	// Also in bundle/manifest.json. The date and time of the release: YYYY.MM.DD.HHMM
+	version    = "2026.12.31.0408"
 	configFile = "/config/mcp-actions.yaml"
 )
 

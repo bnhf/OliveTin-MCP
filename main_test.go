@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -225,11 +226,18 @@ func TestBadAddress(t *testing.T) {
 func TestBundleManifest(t *testing.T) {
 	data, _ := os.ReadFile("bundle/manifest.json")
 	var manifest struct {
-		Version string
-		Tools   []struct{ Name string }
+		DisplayName string `json:"display_name"`
+		Version     string
+		Tools       []struct{ Name string }
 	}
 	if err := json.Unmarshal(data, &manifest); err != nil || manifest.Version != version {
 		t.Errorf("the manifest's version is %q, want %q (%v)", manifest.Version, version, err)
+	}
+	if manifest.DisplayName != "OliveTin-for-Channels" {
+		t.Errorf("the manifest's display_name is %q, but it should stay the same in every release", manifest.DisplayName)
+	}
+	if !regexp.MustCompile(`^\d{4}\.\d{2}\.\d{2}\.\d{4}$`).MatchString(version) {
+		t.Errorf("the version is %q, want YYYY.MM.DD.HHMM", version)
 	}
 	c := connect(t, newFake(t), "")
 	tools, _ := c.s.ListTools(context.Background(), nil)
@@ -294,7 +302,7 @@ func TestVersion(t *testing.T) {
 		}
 	}
 	f.set(func() { f.title = "OliveTin-for-Channels 2027.01.01" })
-	c.ok("list_actions", nil, "plain")
+	c.ok("list_actions", nil, "plain", "version "+version)
 	if f.runs() != 0 {
 		t.Error("something was run")
 	}

@@ -85,7 +85,7 @@ func (a *app) server() *mcp.Server {
 	}
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true}
 
-	add("list_actions", "Lists the id, title and kind of every available Action. The kinds are: lookup (use look_up, changes nothing), run (use run_action, may change something) and form (use open_form, and the user starts it).", noInput, readOnly, a.listActions)
+	add("list_actions", "Lists the id, title and kind of every available Action. The first line is the version of this connector (extension), for when the user asks which version they have. The kinds are: lookup (use look_up, changes nothing), run (use run_action, may change something) and form (use open_form, and the user starts it).", noInput, readOnly, a.listActions)
 	add("describe_action", "Shows an Action's fields, with their defaults and choices, and any notices to show the user before running it.", idInput, readOnly, a.describeAction)
 	add("look_up", "Runs an Action of the kind lookup, which changes nothing on the DVR or its containers."+readOutput, valuesInput, readOnly, a.runTool(kindLookup))
 	add("run_action", "Runs an Action of the kind run or lookup. It may change something, so the user should agree first. Show them any notices from describe_action."+readOutput, valuesInput, &mcp.ToolAnnotations{DestructiveHint: &yes}, a.runTool(kindLookup, kindRun))
@@ -143,7 +143,7 @@ func (a *app) listActions(context.Context, input, map[string]string) outcome {
 		return refuse("", err)
 	}
 	var b strings.Builder
-	b.WriteString("id | kind | title\n")
+	b.WriteString("This connector is olivetin-mcp, version " + version + "\n\nid | kind | title\n")
 	for _, act := range actions {
 		fmt.Fprintf(&b, "%s | %s | %s\n", act.id, act.kind, act.title)
 	}

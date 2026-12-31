@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "olivetin-for-channels",
   "display_name": "OliveTin-for-Channels",
-  "version": "2026.12.31",
+  "version": "2026.12.31.0408",
   "description": "Run and check your OliveTin-for-Channels Actions from Claude.",
   "author": {
     "name": "bnhf",
@@ -20,6 +20,11 @@
       ],
       "env": {
         "OLIVETIN_URL": "${user_config.olivetin_url}"
+      },
+      "platform_overrides": {
+        "darwin": {
+          "command": "${__dirname}/server/olivetin-mcp"
+        }
       }
     }
   },
@@ -59,7 +64,8 @@
   },
   "compatibility": {
     "platforms": [
-      "win32"
+      "win32",
+      "darwin"
     ]
   }
 }

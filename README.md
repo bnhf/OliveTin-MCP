@@ -20,7 +20,7 @@ It needs OliveTin-for-Channels 2026.12.30 or later.
 
 ## Claude Desktop
 
-This is for Windows. A Mac version isn't available yet.
+The same file is for Windows and Mac, with Intel, AMD or ARM processors. The programs aren't signed, so Windows or macOS may warn about them.
 
 1. Download `olivetin.mcpb` from the static file server in your OliveTin-for-Channels stack, or [from this repository](https://github.com/bnhf/OliveTin-MCP/raw/main/olivetin.mcpb).
 2. Drag it onto the Settings page in Claude Desktop, and click **Install**.
@@ -100,7 +100,7 @@ Changes apply within 60 seconds. If the file has a mistake, the AI can't use any
 
 | Tool | What it does |
 |---|---|
-| `list_actions` | Lists the available Actions |
+| `list_actions` | Lists the available Actions, and shows this program's version |
 | `describe_action` | Shows an Action's fields |
 | `look_up` | Runs a `lookup` Action |
 | `run_action` | Runs a `run` or `lookup` Action |
@@ -122,4 +122,4 @@ To build `olivetin.mcpb`:
 docker build --target bundle -o . .
 ```
 
-The built `olivetin.mcpb` is kept in this repository, and the OliveTin-for-Channels image downloads it from the `main` branch. After changing the program, set the new `version` in both `main.go` and `bundle/manifest.json`, run the tests, and build and commit the bundle too.
+The built `olivetin.mcpb` is kept in this repository, and the OliveTin-for-Channels image downloads it from the `main` branch. After changing the program, set the new `version` in both `main.go` and `bundle/manifest.json`, as `YYYY.MM.DD.HHMM`, run the tests, and build and commit the bundle too.
